@@ -1,0 +1,44 @@
+include:
+  - local: '.gitlab/ci/setup-python-env.yml'
+
+stages:
+  - quality
+
+code-style:
+  extends: .python-env
+  stage: quality
+  script:
+    - >
+      uvx ruff check
+      --select ALL
+      --ignore T,D100,D2,D4,ANN002,ANN003,E402,RET504,EM102,TRY003,RUF002,PD011,COM812,CPY001
+      --exclude ".github,README.md"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+formatting:
+  extends: .python-env
+  stage: quality
+  script:
+    - uvx ruff format --diff --exclude ".github,README.md"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+type-check:
+  extends: .python-env
+  stage: quality
+  script:
+    - uvx ty check --exclude .github
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+ 
+check-reproducibility:
+  extends: .python-env
+  stage: quality
+  script:
+    - uv run python main.py
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'

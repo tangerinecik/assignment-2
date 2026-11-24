@@ -1,0 +1,29 @@
+.python-env:
+  variables:
+    PYTHON_VERSION: "3.12"
+    UV_VERSION: "0.6.2"
+    UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
+
+  before_script:
+    # Install uv
+    - |
+      if ! command -v uv >/dev/null 2>&1 || [ "$(uv --version | awk '{print $2}')" != "$UV_VERSION" ]; then
+        curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
+        export PATH="$HOME/.local/bin:$PATH"
+      fi
+
+    # Install Python
+    - uv python install "$PYTHON_VERSION"
+
+    # Install dependencies
+    - uv add ruff ty
+    - uv sync --frozen
+
+  cache:
+    key:
+      files:
+        - uv.lock
+      prefix: "uv-$PYTHON_VERSION"
+    paths:
+      - .uv-cache/
+    policy: pull-push

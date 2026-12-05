@@ -1,9 +1,9 @@
-"""Custom exceptions raised when a data file cannot be opened."""
+"""errors for files that can't be opened."""
 
 
 class ImageNotFoundError(FileNotFoundError):
-    """Raised when an image file cannot be opened by OpenCV."""
+    """ it can't open an image."""
 
 
 class AudioNotFoundError(FileNotFoundError):
-    """Raised when an audio file cannot be opened by librosa."""
+    """librosa can't open an audio file."""
